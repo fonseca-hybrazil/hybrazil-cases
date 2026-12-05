@@ -56,7 +56,7 @@ contagens() {
     "$PG_BIN/psql" -X -q -t -A -F= -d "$BANCO" -c "select 'projetos', count(*) from projetos union all select 'tickets', count(*) from tickets
         union all select 'comentarios', count(*) from comentarios union all select 'anexos', count(*) from anexos
         union all select 'atividades', count(*) from atividades union all select 'labels', count(*) from labels
-        union all select 'usuarios', count(*) from usuarios"
+        union all select 'usuarios', count(*) from usuarios" | tr -d '\r'
 }
 
 ativo=0

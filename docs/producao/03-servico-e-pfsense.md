@@ -72,6 +72,7 @@ sudo journalctl -u hybrazil-cases -f       # log do site, ao vivo (Ctrl+C sai)
 sudo systemctl restart hybrazil-cases      # reiniciar o site
 ```
 
-## Próximo passo
+## Próximos passos
 
-4. Configurar o backup semanal para o SharePoint, mantendo os 2 últimos.
+4. [Mudar o sistema para outro servidor](04-mudar-de-servidor.md) (backup e restauração em produção).
+5. Configurar o backup semanal para o SharePoint, mantendo os 2 últimos.
