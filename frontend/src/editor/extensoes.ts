@@ -1,4 +1,4 @@
-import { mergeAttributes, Node } from '@tiptap/react'
+import { InputRule, mergeAttributes, Node } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Color, TextStyle } from '@tiptap/extension-text-style'
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
@@ -48,6 +48,31 @@ export function destacarAuto(texto: string) {
 }
 // Versão do lowlight entregue ao editor, com a mesma detecção restrita.
 const lowlightEditor: typeof lowlight = { ...lowlight, highlightAuto: (t, o) => lowlight.highlightAuto(t, { subset: SUBCONJUNTO_AUTO, ...o }) }
+
+// Bloco de código. O padrão do editor só converte ``` + espaço no começo de um parágrafo; aqui também
+// converte logo depois de uma quebra de linha (Shift+Enter): o texto de cima fica como está e a linha
+// de baixo vira o bloco (```st + espaço já escolhe a linguagem).
+export const BlocoCodigo = CodeBlockLowlight.extend({
+  addInputRules() {
+    const tipo = this.type
+    return [
+      ...(this.parent?.() ?? []),
+      new InputRule({
+        find: /```([a-z]+)?[\s\n]$/,
+        handler: ({ state, range, match }) => {
+          const $inicio = state.doc.resolve(range.from)
+          const antes = $inicio.nodeBefore
+          if (antes?.type.name !== 'hardBreak') return null
+          const quebra = range.from - antes.nodeSize
+          const tr = state.tr
+          tr.delete(quebra, range.to)     // tira a quebra de linha e o ``` digitado
+          tr.split(quebra)                // o que vinha depois da quebra vira um parágrafo novo
+          tr.setBlockType(quebra + 2, quebra + 2, tipo, { language: match[1] ?? null })
+        },
+      }),
+    ]
+  },
+})
 
 const anexoIdAttr = {
   anexoId: {
@@ -118,7 +143,7 @@ export function extensoes(placeholder: string) {
     // Lista de tarefas: botão na barra ou "[ ] " / "[x] " no começo da linha; Tab cria subtarefa
     TaskList,
     TaskItem.configure({ nested: true }),
-    CodeBlockLowlight.configure({ lowlight: lowlightEditor, defaultLanguage: null }),
+    BlocoCodigo.configure({ lowlight: lowlightEditor, defaultLanguage: null }),
     ImagemAnexo,
     VideoAnexo,
     ArquivoAnexo,
