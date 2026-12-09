@@ -143,7 +143,8 @@ export function extensoes(placeholder: string) {
     // Lista de tarefas: botão na barra ou "[ ] " / "[x] " no começo da linha; Tab cria subtarefa
     TaskList,
     TaskItem.configure({ nested: true }),
-    BlocoCodigo.configure({ lowlight: lowlightEditor, defaultLanguage: null }),
+    // Tab / Shift+Tab dentro do bloco de código aumentam / diminuem o recuo (4 espaços) em vez de sair do editor
+    BlocoCodigo.configure({ lowlight: lowlightEditor, defaultLanguage: null, enableTabIndentation: true, tabSize: 4 }),
     ImagemAnexo,
     VideoAnexo,
     ArquivoAnexo,
