@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from sqlalchemy import and_, exists, func, or_, select, text, update
+from sqlalchemy import String, and_, exists, func, or_, select, text, update
 from sqlalchemy.orm import Session, selectinload
 
 from .. import arquivos, planilha
@@ -15,7 +15,7 @@ from ..richtext import (
 )
 from ..schemas import (
     AnexoOut, Coluna, ComentarioIn, ContagemStatus, ItemTimeline, MoverIn, Quadro, TarefaIn, TicketCriarIn,
-    TicketDetalhe, TicketEditarIn, TicketResumo,
+    RefTicket, TicketDetalhe, TicketEditarIn, TicketResumo,
 )
 from ..security import agora, tem, usuario_logado
 from ..serial import anexo_out, usuario_basico
@@ -287,6 +287,26 @@ def criar_ticket(projeto_id: int, dados: TicketCriarIn, eu: Usuario = Depends(us
 @router.get("/tickets/{ticket_id}", response_model=TicketDetalhe)
 def obter_ticket(ticket_id: int, eu: Usuario = Depends(usuario_logado), db: Session = Depends(get_db)):
     return detalhe(db, eu, _carregar(db, ticket_id))
+
+
+@router.get("/projetos/{projeto_id}/tickets/referencias", response_model=list[RefTicket])
+def referencias(
+    projeto_id: int,
+    prefixo: str = Query("", max_length=7, pattern=r"^\d*$"),
+    limite: int = Query(8, ge=1, le=20),
+    _: Usuario = Depends(usuario_logado),
+    db: Session = Depends(get_db),
+):
+    """Cases do projeto cujo número começa com `prefixo` (para o #123 do editor e o título ao passar o mouse).
+    O número exato vem primeiro; depois os mais recentes. Sem prefixo: os mais recentes."""
+    q = select(Ticket.numero, Ticket.titulo, Ticket.status).where(
+        Ticket.projeto_id == projeto_id, Ticket.excluido_em.is_(None))
+    if prefixo:
+        q = q.where(func.cast(Ticket.numero, String).like(f"{prefixo}%"))
+        q = q.order_by((Ticket.numero == int(prefixo)).desc(), Ticket.numero.desc())
+    else:
+        q = q.order_by(Ticket.numero.desc())
+    return [RefTicket(numero=n, titulo=t, status=s) for n, t, s in db.execute(q.limit(limite))]
 
 
 @router.get("/projetos/{projeto_id}/tickets/numero/{numero}", response_model=TicketDetalhe)

@@ -404,6 +404,20 @@ img.icone-projeto { object-fit: contain; flex: none; border-radius: 3px; }
 .rt a { color: var(--primaria); }
 .rt a:hover { text-decoration: underline; }
 .ref-ticket { font-weight: 700; background: #e8f1fd; padding: 0 4px; border-radius: 4px; }
+/* título do case ao passar o mouse no #123 */
+.ref-dica { position: fixed; z-index: 300; max-width: 360px; background: #1f2328; color: #fff; font-size: 12px; line-height: 1.4; padding: 5px 9px; border-radius: 6px; box-shadow: var(--sombra-flutuante); pointer-events: none; }
+.ref-dica b { color: #9fe0e0; margin-right: 2px; }
+/* sugestões ao digitar #número no editor */
+.ref-sugestoes { position: fixed; z-index: 300; width: 340px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid var(--borda); border-radius: 8px; box-shadow: var(--sombra-flutuante); padding: 4px; display: flex; flex-direction: column; }
+.ref-sugestao { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 8px; border-radius: 6px; text-align: left; cursor: pointer; font: inherit; color: var(--texto); }
+.ref-sugestao.ativa { background: rgba(7, 134, 134, .12); }
+.ref-sugestao-num { font-weight: 700; color: var(--primaria-escura); font-variant-numeric: tabular-nums; flex: none; }
+.ref-sugestao-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.ref-sugestao-status { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.ref-sugestao-status.st-pendente { background: var(--pendente); }
+.ref-sugestao-status.st-andamento { background: var(--andamento); }
+.ref-sugestao-status.st-completado { background: var(--completado); }
+.ref-sugestoes-vazio { padding: 6px 8px; color: var(--texto-suave); font-size: 12px; }
 
 /* destaque de código (highlight.js / lowlight) */
 .hljs-comment, .hljs-quote { color: #6a737d; font-style: italic; }

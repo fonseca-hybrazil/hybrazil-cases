@@ -1,7 +1,9 @@
 // Renderiza o documento do editor como React (sem HTML cru), com destaque de código e links #123.
 import { Fragment, useCallback, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import type { Doc, Node } from '../api'
+import { useQuery } from '@tanstack/react-query'
+import { get, type Doc, type Node, type RefTicket } from '../api'
 import { tamanhoArquivo } from '../util'
 import { destacarAuto, LINGUAGENS, lowlight } from './extensoes'
 import Lightbox, { type ImagemLightbox } from './Lightbox'
@@ -40,6 +42,39 @@ function codigo(texto: string, lang: string | null): ReactNode {
   }
 }
 
+// Link #123: ao passar o mouse mostra o título do case (busca só na primeira vez; depois vem do cache).
+function LinkRef({ projetoId, numero }: { projetoId: number; numero: number }) {
+  const [dica, setDica] = useState<{ x: number; y: number } | null>(null)
+  const { data, isFetched } = useQuery({
+    queryKey: ['ref-ticket', projetoId, numero],
+    queryFn: async () => {
+      const r = await get<RefTicket[]>(`/api/projetos/${projetoId}/tickets/referencias?prefixo=${numero}&limite=1`)
+      return r[0]?.numero === numero ? r[0] : null
+    },
+    enabled: dica !== null,
+    staleTime: 60_000,
+  })
+  const texto = !isFetched ? 'Carregando…' : data ? data.titulo : 'Case não encontrado neste projeto'
+  return (
+    <>
+      <Link
+        className="ref-ticket"
+        to={`/p/${projetoId}/t/${numero}`}
+        onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setDica({ x: r.left, y: r.bottom }) }}
+        onMouseLeave={() => setDica(null)}
+      >
+        #{numero}
+      </Link>
+      {dica && createPortal(
+        <span className="ref-dica" style={{ left: dica.x, top: dica.y + 6 }}>
+          <b>#{numero}</b> {texto}
+        </span>,
+        document.body,
+      )}
+    </>
+  )
+}
+
 function comReferencias(texto: string, projetoId: number | undefined): ReactNode {
   if (!projetoId) return texto
   const partes: ReactNode[] = []
@@ -49,7 +84,7 @@ function comReferencias(texto: string, projetoId: number | undefined): ReactNode
   while ((m = re.exec(texto))) {
     const ini = m.index + m[1].length
     partes.push(texto.slice(ultimo, ini))
-    partes.push(<Link key={ini} className="ref-ticket" to={`/p/${projetoId}/t/${m[2]}`}>#{m[2]}</Link>)
+    partes.push(<LinkRef key={ini} projetoId={projetoId} numero={Number(m[2])} />)
     ultimo = ini + m[2].length + 1
   }
   if (!partes.length) return texto

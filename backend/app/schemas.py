@@ -206,6 +206,13 @@ class IconeOut(BaseModel):
 
 
 # ------------------------------------------------------------------ tickets
+class RefTicket(BaseModel):
+    """Case citado com #número: o mínimo para sugerir e mostrar o título."""
+    numero: int
+    titulo: str
+    status: str
+
+
 class TicketResumo(BaseModel):
     id: int
     projeto_id: int

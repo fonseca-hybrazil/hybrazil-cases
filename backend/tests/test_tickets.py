@@ -318,3 +318,22 @@ def test_lista_de_tarefas(ana, bruno, projeto):
     # excluir o comentário tira as tarefas dele da conta
     assert ana.delete(f"/api/comentarios/{c['id']}").status_code == 204
     assert ana.get(f"/api/tickets/{t['id']}").json()["tarefas_total"] == 2
+
+
+def test_referencias_por_numero(admin, projeto):
+    for i in range(1, 13):
+        novo(admin, projeto, f"Case {i}")
+    excluido = novo(admin, projeto, "Excluído")   # número 13
+    assert admin.delete(f"/api/tickets/{excluido['id']}").status_code == 204
+
+    def refs(**p):
+        r = admin.get(f"/api/projetos/{projeto}/tickets/referencias", params=p)
+        assert r.status_code == 200, r.text
+        return [(x["numero"], x["titulo"]) for x in r.json()]
+
+    # número exato primeiro, depois os que começam igual (mais recentes antes); excluídos não aparecem
+    assert refs(prefixo="1") == [(1, "Case 1"), (12, "Case 12"), (11, "Case 11"), (10, "Case 10")]
+    assert refs(prefixo="12") == [(12, "Case 12")]
+    assert refs(prefixo="13") == []
+    assert [n for n, _ in refs(limite=3)] == [12, 11, 10]          # sem prefixo: os mais recentes
+    assert admin.get(f"/api/projetos/{projeto}/tickets/referencias", params={"prefixo": "1a"}).status_code == 422

@@ -397,6 +397,7 @@ function Descricao({ t, onSalvar }: { t: TicketDetalhe; onSalvar: (d: Doc | null
       <div className="descricao">
         <RichEditor
           ticketId={t.id}
+          projetoId={t.projeto_id}
           inicial={t.descricao}
           placeholder="Descreva o problema, o procedimento…"
           onChange={setDoc}
@@ -558,7 +559,7 @@ function Comentario({ i, u, t }: { i: ItemTimeline; u: ItemTimeline['usuario']; 
         </div>
         {editando ? (
           <>
-            <RichEditor ticketId={t.id} inicial={i.conteudo} onChange={setDoc} onCtrlEnter={salvar} autoFocus />
+            <RichEditor ticketId={t.id} projetoId={t.projeto_id} inicial={i.conteudo} onChange={setDoc} onCtrlEnter={salvar} autoFocus />
             <div className="acoes">
               <button className="btn" onClick={() => setEditando(false)}>Cancelar</button>
               <button className="btn btn-primario" onClick={salvar}>Salvar</button>
@@ -616,6 +617,7 @@ function NovoComentario({ t }: { t: TicketDetalhe }) {
       <RichEditor
         key={versao}
         ticketId={t.id}
+        projetoId={t.projeto_id}
         placeholder="Escreva um comentário… (Ctrl+Enter envia; cole ou arraste imagens e arquivos)"
         onChange={setDoc}
         onCtrlEnter={enviar}

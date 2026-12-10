@@ -89,6 +89,13 @@ export interface IconeBiblioteca {
   em_uso: number
 }
 
+/** Case citado com #número (sugestões do editor e título ao passar o mouse). */
+export interface RefTicket {
+  numero: number
+  titulo: string
+  status: Status
+}
+
 export interface TicketResumo {
   id: number
   projeto_id: number

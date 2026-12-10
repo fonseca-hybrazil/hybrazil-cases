@@ -8,9 +8,11 @@ import { enviarArquivo, type Anexo, type Doc } from '../api'
 import { Popover } from '../components/comuns'
 import { PALETA } from '../util'
 import { extensoes, LINGUAGENS } from './extensoes'
+import SugestoesRef, { type TeclaSugestao } from './SugestoesRef'
 
 interface Props {
   ticketId: number
+  projetoId?: number      // com ele, digitar #número sugere os cases do projeto
   inicial?: Doc | null
   placeholder?: string
   onChange?: (doc: Doc) => void
@@ -37,12 +39,13 @@ export function inserirAnexo(editor: Editor, a: Anexo) {
 }
 
 export default function RichEditor({
-  ticketId, inicial, placeholder = 'Escreva…', onChange, onCtrlEnter, autoFocus, compacto,
+  ticketId, projetoId, inicial, placeholder = 'Escreva…', onChange, onCtrlEnter, autoFocus, compacto,
 }: Props) {
   const [enviando, setEnviando] = useState(0)
   const [erro, setErro] = useState<string | null>(null)
   const ctrlEnter = useRef(onCtrlEnter)
   ctrlEnter.current = onCtrlEnter
+  const teclaSugestao = useRef<TeclaSugestao | null>(null)   // lista de #número aberta: ela trata setas/Enter/Tab/Esc
 
   const enviar = async (arquivos: File[], editor: Editor) => {
     setErro(null)
@@ -71,6 +74,10 @@ export default function RichEditor({
       handleKeyDown: (_v, e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && ctrlEnter.current) {
           ctrlEnter.current()
+          return true
+        }
+        if (teclaSugestao.current?.(e)) {
+          e.preventDefault()
           return true
         }
         return false
@@ -102,6 +109,7 @@ export default function RichEditor({
     <div className="editor-caixa">
       <Barra editor={editor} onArquivos={(fs) => enviar(fs, editor)} enviando={enviando > 0} />
       <EditorContent editor={editor} />
+      {projetoId ? <SugestoesRef editor={editor} projetoId={projetoId} tecla={teclaSugestao} /> : null}
       {erro && <div className="erro pequeno">{erro}</div>}
     </div>
   )
