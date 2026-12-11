@@ -142,4 +142,5 @@ Recompila a interface que o `iniciar.ps1` entrega.
 
 1. **Migração do Ora:** feita para *Automação*, *Mikrotik e Rede* e *Resolução de problemas*. O passo a passo para repetir ou trazer outros projetos está em [docs/migracao-ora.md](docs/migracao-ora.md), e as ferramentas em `backend/ora/`.
 2. **Instalação em servidor:** rodar como serviço do Windows (por exemplo com NSSM) e configurar HTTPS (com `COOKIE_SECURE=true` no `.env`).
-3. **Possíveis melhorias:** notificações (e-mail ou no sistema), lixeira para restaurar excluídos, busca global em todos os projetos, menção `@pessoa`.
+3. **Migração para a Knowledge Base:** o HyBrazil Cases vai virar a aba Tickets da Knowledge Base de outro sistema. O destino copia os dados pela API de exportação (`/api/export/v1`), somente leitura e desligada por padrão. Como ligar, acompanhar e desligar: [docs/producao/06-exportacao.md](docs/producao/06-exportacao.md).
+4. **Possíveis melhorias:** notificações (e-mail ou no sistema), lixeira para restaurar excluídos, busca global em todos os projetos, menção `@pessoa`.

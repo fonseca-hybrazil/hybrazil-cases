@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     max_upload_mb: int = 1024
     cookie_secure: bool = False       # True quando servido por HTTPS
 
+    # API de exportação para a migração (routers/exportacao.py). Desligada enquanto o hash estiver vazio.
+    # Gerados por scripts/producao/gerar-token-exportacao.sh; guia em docs/producao/06-exportacao.md.
+    export_token_sha256: str = ""     # SHA-256 (hex) do token; o token em si não fica no servidor
+    export_valido_ate: str = ""       # AAAA-MM-DD, último dia em que o token vale (vazio = sem prazo)
+    export_ips: str = ""              # IPs ou faixas permitidos, separados por vírgula (vazio = qualquer IP)
+
 
 @lru_cache
 def get_settings() -> Settings:

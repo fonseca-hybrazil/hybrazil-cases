@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from . import db
 from .config import get_settings
 from .migrate import aplicar_migracoes
-from .routers import auth, catalogos, dashboard, grupos, icones, projetos, tickets, usuarios
+from .routers import auth, catalogos, dashboard, exportacao, grupos, icones, projetos, tickets, usuarios
 from .seed import semear
 
 log = logging.getLogger("hyora")
@@ -43,6 +43,7 @@ def criar_app(com_lifespan: bool = True) -> FastAPI:
     for r in (auth.router, usuarios.router, grupos.router, catalogos.router, projetos.router, tickets.router, icones.router,
               dashboard.router):
         app.include_router(r)
+    exportacao.registrar(app)  # API de exportação para a migração; desligada sem EXPORT_TOKEN_SHA256
 
     @app.exception_handler(HTTPException)
     async def http_erro(_: Request, exc: HTTPException):
